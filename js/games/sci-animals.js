@@ -1,4 +1,4 @@
-import { ANIMALS_DATA } from '../science-data.js';
+import { ANIMALS_DATA, BABY_ANIMALS_DATA } from '../science-data.js';
 import { sound } from '../audio.js';
 
 // 8. Animal Soundboard
@@ -116,14 +116,89 @@ export function renderAnimalHomes(container, ctx) {
   });
 }
 
-// 10. Baby Animals
-export function renderAnimalBabies(container, ctx) {
-  renderAnimalQuiz(container, ctx, {
-    title: '🐣 Baby Animals',
-    field: 'baby',
-    promptFn: (a) => `What do we call a baby ${a.name}?`,
-    successFn: (a) => `Yes! A baby ${a.name} is called a ${a.baby.replace(/[^\w\s]/g, '')}!`
-  });
+// 10. Baby Animals (66+ examples)
+export function renderAnimalBabies(container, { addStars, launchConfetti }) {
+  const DECK = [...BABY_ANIMALS_DATA].sort(() => Math.random() - 0.5);
+  let idx = 0;
+
+  function getRound() {
+    const target = DECK[idx % DECK.length];
+    const distractors = [];
+    const seen = new Set([target.baby]);
+    const pool = [...DECK].sort(() => Math.random() - 0.5);
+    for (const item of pool) {
+      if (!seen.has(item.baby)) {
+        seen.add(item.baby);
+        distractors.push(item);
+      }
+      if (distractors.length === 2) break;
+    }
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+    return { target, options };
+  }
+
+  function render() {
+    const { target, options } = getRound();
+    sound.speak(`What do we call a baby ${target.name}?`);
+
+    container.innerHTML = `
+      <div class="game-toolbar">
+        <div class="game-prompt">🐣 Baby Animals <span style="font-size:0.85em; color:var(--purple);">(${(idx % DECK.length) + 1} / ${DECK.length})</span></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="baby-hear" class="btn-kid sunny">🔊 Hear Question</button>
+          <button id="baby-next" class="btn-kid teal">⏭️ Next</button>
+        </div>
+      </div>
+
+      <div class="train-track-wrap">
+        <div style="font-size: 5.2rem; animation: bob 2.4s ease-in-out infinite;">${target.emoji}</div>
+        <h3 style="font-family:var(--font-display); font-size:1.8rem; margin:8px 0 20px;">What do we call a baby ${target.name}?</h3>
+
+        <div class="train-choices">
+          ${options
+            .map(
+              (o) => `
+            <button class="choice-pill" data-baby="${o.baby}" style="font-size:1.45rem; padding:16px 22px;">
+              ${o.baby}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#baby-hear').addEventListener('click', () => {
+      sound.playPop();
+      sound.speak(`What do we call a baby ${target.name}?`);
+    });
+
+    container.querySelector('#baby-next').addEventListener('click', () => {
+      sound.playPop();
+      idx++;
+      render();
+    });
+
+    container.querySelectorAll('.choice-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.baby === target.baby) {
+          sound.playFanfare();
+          sound.speak(`Yes! A baby ${target.name} is called a ${target.baby}!`);
+          addStars(2);
+          launchConfetti();
+          setTimeout(() => {
+            idx++;
+            render();
+          }, 1400);
+        } else {
+          sound.playBoing();
+          sound.speak('Try another one!');
+        }
+      });
+    });
+  }
+
+  render();
 }
 
 // 11. What Do Animals Eat?

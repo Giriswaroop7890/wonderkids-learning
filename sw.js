@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wonderkids-v5';
+const CACHE_NAME = 'wonderkids-v6';
 const ASSETS = [
   './',
   './index.html',

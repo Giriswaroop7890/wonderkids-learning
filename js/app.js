@@ -12,7 +12,7 @@ import { renderMathShapes } from './games/math-shapes.js';
 import { renderMathPuzzles } from './games/math-puzzles.js';
 import { renderMathCounting } from './games/math-counting.js';
 import { renderMathAddition } from './games/math-addition.js';
-import { renderSpaceSolar, renderSpaceRocket, renderSpaceDayNight, renderSpaceStars } from './games/sci-space.js';
+import { renderSpaceSolar, renderSpaceRocket } from './games/sci-space.js';
 import { renderPlantGrow, renderPlantParts, renderPlantBasket } from './games/sci-plants.js';
 import { renderAnimalSounds, renderAnimalHomes, renderAnimalBabies, renderAnimalFood } from './games/sci-animals.js';
 import { renderVehicleSounds, renderVehicleSort, renderVehicleHelpers, renderTrafficLight } from './games/sci-vehicles.js';
@@ -52,10 +52,8 @@ const MATH_GAMES = [
 ];
 
 const SCIENCE_GAMES = [
-  { id: 'sci-solar', cat: 'space', title: 'Solar System', desc: 'Explore Sun & all 8 planets!', icon: '🪐', bg: '#E0E7FF', render: renderSpaceSolar },
-  { id: 'sci-rocket', cat: 'space', title: 'Rocket Builder', desc: 'Build & blast off a rocket!', icon: '🚀', bg: '#EDE9FE', render: renderSpaceRocket },
-  { id: 'sci-daynight', cat: 'space', title: 'Day & Night Sky', desc: 'Sort daytime & nighttime sky!', icon: '🌞', bg: '#FEF3C7', render: renderSpaceDayNight },
-  { id: 'sci-stars', cat: 'space', title: 'Star Catcher', desc: 'Catch twinkling night stars!', icon: '🌠', bg: '#E0F2FE', render: renderSpaceStars },
+  { id: 'sci-solar', cat: 'space', title: 'Solar System & 3D', desc: 'Explore 3D planets & stars!', icon: '🪐', bg: '#E0E7FF', render: renderSpaceSolar },
+  { id: 'sci-rocket', cat: 'space', title: 'Rocket Lab', desc: 'Rockets, stages, Moon & Mars!', icon: '🚀', bg: '#EDE9FE', render: renderSpaceRocket },
   { id: 'sci-grow', cat: 'plants', title: 'Grow a Flower', desc: 'Plant, water, sun & bloom!', icon: '🌻', bg: '#DCFCE7', render: renderPlantGrow },
   { id: 'sci-parts', cat: 'plants', title: 'Parts of a Plant', desc: 'Learn roots, stem & leaves!', icon: '🌿', bg: '#D1FAE5', render: renderPlantParts },
   { id: 'sci-basket', cat: 'plants', title: 'Fruit & Veggie', desc: 'Above ground or underground?', icon: '🥕', bg: '#FFEDD5', render: renderPlantBasket },
@@ -220,7 +218,7 @@ function renderHome() {
       </button>
 
       <button class="subject-card science" data-route="science">
-        <span class="subject-badge">15 Fun Games!</span>
+        <span class="subject-badge">13 Fun Games!</span>
         ${HOME_ART.science}
         <h3>Science</h3>
         <p>Space, Plants, Animals & Vehicles!</p>
@@ -304,7 +302,7 @@ function renderScienceHub() {
         <p>Explore Space, Plants, Animals & Vehicles!</p>
       </div>
       <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:22px;">
-        <button class="btn-kid ${activeCat === 'all' ? '' : 'teal'}" data-cat="all">🌟 All (15)</button>
+        <button class="btn-kid ${activeCat === 'all' ? '' : 'teal'}" data-cat="all">🌟 All (13)</button>
         <button class="btn-kid ${activeCat === 'space' ? '' : 'sunny'}" data-cat="space">🚀 Space</button>
         <button class="btn-kid ${activeCat === 'plants' ? '' : 'mint'}" data-cat="plants">🌱 Plants</button>
         <button class="btn-kid ${activeCat === 'animals' ? '' : 'coral'}" data-cat="animals">🦁 Animals</button>
