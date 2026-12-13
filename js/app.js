@@ -64,7 +64,7 @@ const SCIENCE_GAMES = [
   { id: 'sci-vehicles', cat: 'vehicles', title: 'Vehicle Sounds', desc: 'Hear cars, trains & planes!', icon: '🚗', bg: '#E3F6FF', render: renderVehicleSounds },
   { id: 'sci-vsort', cat: 'vehicles', title: 'Land, Water, Sky', desc: 'Where does each vehicle go?', icon: '⛵', bg: '#CFFAFE', render: renderVehicleSort },
   { id: 'sci-helpers', cat: 'vehicles', title: 'Who Drives It?', desc: 'Match helpers & vehicles!', icon: '🚒', bg: '#FFE3E3', render: renderVehicleHelpers },
-  { id: 'sci-traffic', cat: 'vehicles', title: 'Traffic Light', desc: 'Red, Yellow, Green Stop & Go!', icon: '🚦', bg: '#F1F5F9', render: renderTrafficLight }
+  { id: 'sci-traffic', cat: 'vehicles', title: 'Road & Traffic Signals', desc: 'Traffic light, road signs & safety!', icon: '🚦', bg: '#F1F5F9', render: renderTrafficLight }
 ];
 
 function updateStarUI() {
