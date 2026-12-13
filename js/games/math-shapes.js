@@ -1,7 +1,7 @@
-import { SHAPES_DATA } from '../math-data.js';
+import { SHAPES_DATA } from '../shapes-scenes.js';
 import { sound } from '../audio.js';
 
-export function renderMathShapes(container, { addStars, launchConfetti }) {
+export function renderMathShapes(container, { openModal, addStars, launchConfetti }) {
   let mode = 'explore'; // 'explore' | 'quiz'
   let target = null;
   let quizOptions = [];
@@ -13,15 +13,62 @@ export function renderMathShapes(container, { addStars, launchConfetti }) {
     sound.speak(`Find the ${target.name}!`);
   }
 
+  function openShapeWindow(shape) {
+    sound.playChime();
+    sound.speak(shape.speak);
+    addStars(1);
+
+    const html = `
+      <div class="modal-letter-hero">
+        <div class="big-letter-badge" style="background: #FFFDF7; border: 4px solid ${shape.color}; padding: 14px;">
+          <svg viewBox="0 0 120 120" width="90" height="90">
+            ${shape.svg}
+          </svg>
+        </div>
+        <div>
+          <h2 id="modal-letter-title" style="font-family: var(--font-display); font-size: 2rem; color: var(--text-dark);">
+            ${shape.name}
+          </h2>
+          <p style="font-size: 1.05rem; color: var(--text-muted); font-weight: 700;">
+            Where do we see a ${shape.name}? Tap a picture!
+          </p>
+        </div>
+      </div>
+      <div class="shape-scenes-grid">
+        ${shape.scenes
+          .map(
+            (sc, i) => `
+          <button class="shape-scene-card" data-sc="${i}">
+            ${sc.svg}
+            <div style="font-family:var(--font-display); font-size:1.25rem; font-weight:700; color:var(--text-dark); margin-top:10px;">
+              ${sc.title}
+            </div>
+          </button>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+
+    const modalBody = openModal(html);
+    modalBody.querySelectorAll('.shape-scene-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sc = shape.scenes[Number(btn.dataset.sc)];
+        sound.playPop();
+        sound.speak(sc.speak);
+      });
+    });
+  }
+
   function render() {
     if (mode === 'quiz' && !target) setupQuiz();
 
     container.innerHTML = `
       <div class="game-toolbar">
-        <div class="game-prompt">🔷 ${mode === 'explore' ? 'Tap a Shape to Learn!' : `Find the <strong style="color:${target.color};">${target.name}</strong>!`}</div>
+        <div class="game-prompt">🔷 ${mode === 'explore' ? `Tap any of the ${SHAPES_DATA.length} Shapes!` : `Find the <strong style="color:${target.color};">${target.name}</strong>!`}</div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <div class="case-toggle">
-            <button data-mode="explore" class="${mode === 'explore' ? 'active' : ''}">🎨 Explore</button>
+            <button data-mode="explore" class="${mode === 'explore' ? 'active' : ''}">🎨 Explore (${SHAPES_DATA.length})</button>
             <button data-mode="quiz" class="${mode === 'quiz' ? 'active' : ''}">🎯 Find Shape</button>
           </div>
           ${mode === 'quiz' ? '<button id="shape-hear" class="btn-kid sunny">🔊 Hear Shape</button>' : ''}
@@ -44,12 +91,7 @@ export function renderMathShapes(container, { addStars, launchConfetti }) {
       container.querySelectorAll('.safari-card').forEach((card) => {
         card.addEventListener('click', () => {
           const shape = SHAPES_DATA[Number(card.dataset.idx)];
-          card.style.animation = 'none';
-          void card.offsetWidth;
-          card.style.animation = 'wiggle 0.5s ease';
-          sound.playChime();
-          sound.speak(shape.speak);
-          addStars(1);
+          openShapeWindow(shape);
         });
       });
     } else {
@@ -86,13 +128,13 @@ export function renderMathShapes(container, { addStars, launchConfetti }) {
         ${SHAPES_DATA.map(
           (s, idx) => `
           <button class="safari-card" data-idx="${idx}">
-            <svg viewBox="0 0 120 120" width="96" height="96" style="animation: bob 2.8s ease-in-out infinite; animation-delay:${idx * 0.15}s">
+            <svg viewBox="0 0 120 120" width="90" height="90" style="animation: bob 2.8s ease-in-out infinite; animation-delay:${(idx % 6) * 0.15}s">
               ${s.svg}
             </svg>
-            <div style="font-family:var(--font-display); font-size:1.45rem; font-weight:700; color:var(--text-dark); margin-top:8px;">
+            <div style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; color:var(--text-dark); margin-top:8px;">
               ${s.name}
             </div>
-            <div style="font-size:0.95rem; font-weight:700; color:var(--text-muted); margin-top:4px;">
+            <div style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-top:4px;">
               ${s.realWorld}
             </div>
           </button>
@@ -120,6 +162,6 @@ export function renderMathShapes(container, { addStars, launchConfetti }) {
     `;
   }
 
-  sound.speak('Tap any shape to learn its name!');
+  sound.speak('Tap any shape to see where it is used!');
   render();
 }
