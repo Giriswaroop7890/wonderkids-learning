@@ -11,7 +11,6 @@ import { renderMathTracing } from './games/math-tracing.js';
 import { renderMathShapes } from './games/math-shapes.js';
 import { renderMathPuzzles } from './games/math-puzzles.js';
 import { renderMathCounting } from './games/math-counting.js';
-import { renderMathCompare } from './games/math-compare.js';
 import { renderMathAddition } from './games/math-addition.js';
 
 const stage = document.getElementById('app-stage');
@@ -45,7 +44,6 @@ const MATH_GAMES = [
   { id: 'math-shapes', title: 'Shapes World', desc: 'Explore Circle, Star, Heart & more!', icon: '🔷', bg: '#FFE3E3', render: renderMathShapes },
   { id: 'math-puzzles', title: 'Pattern Puzzles', desc: 'Complete the colorful pattern!', icon: '🧩', bg: '#EDE9FE', render: renderMathPuzzles },
   { id: 'math-counting', title: 'Counting Garden', desc: 'Tap & count 1 to 10 items!', icon: '🔢', bg: '#DCFCE7', render: renderMathCounting },
-  { id: 'math-compare', title: 'Big & Small', desc: 'Compare sizes and amounts!', icon: '⚖️', bg: '#FFF3B0', render: renderMathCompare },
   { id: 'math-addition', title: 'Picture Addition', desc: 'Count & add pictures together!', icon: '➕', bg: '#FFEDD5', render: renderMathAddition }
 ];
 
@@ -180,7 +178,7 @@ function renderHome() {
       </button>
 
       <button class="subject-card math" data-route="math">
-        <span class="subject-badge">6 Fun Games!</span>
+        <span class="subject-badge">5 Fun Games!</span>
         ${HOME_ART.math}
         <h3>Mathematics</h3>
         <p>Tracing, Shapes, Puzzles & Counting!</p>
@@ -236,7 +234,7 @@ function renderMathHub() {
   stage.innerHTML = `
     <div class="hero-banner">
       <h2>Math Adventure 🔢</h2>
-      <p>Choose any of the 6 games below!</p>
+      <p>Choose any of the 5 games below!</p>
     </div>
     <div class="games-grid">
       ${MATH_GAMES.map(

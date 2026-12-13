@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wonderkids-v3';
+const CACHE_NAME = 'wonderkids-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,6 @@ const ASSETS = [
   './js/games/math-shapes.js',
   './js/games/math-puzzles.js',
   './js/games/math-counting.js',
-  './js/games/math-compare.js',
   './js/games/math-addition.js'
 ];
 
