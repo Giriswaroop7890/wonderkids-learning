@@ -7,6 +7,12 @@ import { renderBubblePop } from './games/bubble-pop.js';
 import { renderMemoryMatch } from './games/memory-match.js';
 import { renderAlphabetTrain } from './games/alphabet-train.js';
 import { renderSoundSafari } from './games/sound-safari.js';
+import { renderMathTracing } from './games/math-tracing.js';
+import { renderMathShapes } from './games/math-shapes.js';
+import { renderMathPuzzles } from './games/math-puzzles.js';
+import { renderMathCounting } from './games/math-counting.js';
+import { renderMathCompare } from './games/math-compare.js';
+import { renderMathAddition } from './games/math-addition.js';
 
 const stage = document.getElementById('app-stage');
 const pageTitle = document.getElementById('page-title');
@@ -32,6 +38,15 @@ const ALPHABET_GAMES = [
   { id: 'memory-match', title: 'Memory Match', desc: 'Match big & little letters or pictures!', icon: '🃏', bg: '#EDE9FE', render: renderMemoryMatch },
   { id: 'alphabet-train', title: 'Alphabet Train', desc: 'Fill the missing train carriage!', icon: '🚂', bg: '#DCFCE7', render: renderAlphabetTrain },
   { id: 'sound-safari', title: 'Sound Safari', desc: 'Find the animal or object for each letter!', icon: '🦁', bg: '#FFEDD5', render: renderSoundSafari }
+];
+
+const MATH_GAMES = [
+  { id: 'math-tracing', title: 'Number Tracing', desc: 'Watch magic pencil & write 0–9!', icon: '✏️', bg: '#E3F6FF', render: renderMathTracing },
+  { id: 'math-shapes', title: 'Shapes World', desc: 'Explore Circle, Star, Heart & more!', icon: '🔷', bg: '#FFE3E3', render: renderMathShapes },
+  { id: 'math-puzzles', title: 'Pattern Puzzles', desc: 'Complete the colorful pattern!', icon: '🧩', bg: '#EDE9FE', render: renderMathPuzzles },
+  { id: 'math-counting', title: 'Counting Garden', desc: 'Tap & count 1 to 10 items!', icon: '🔢', bg: '#DCFCE7', render: renderMathCounting },
+  { id: 'math-compare', title: 'Big & Small', desc: 'Compare sizes and amounts!', icon: '⚖️', bg: '#FFF3B0', render: renderMathCompare },
+  { id: 'math-addition', title: 'Picture Addition', desc: 'Count & add pictures together!', icon: '➕', bg: '#FFEDD5', render: renderMathAddition }
 ];
 
 function updateStarUI() {
@@ -120,12 +135,26 @@ function navigate(route) {
     pageTitle.textContent = 'Alphabets';
     btnBack.classList.add('hidden');
     renderAlphabetHub();
+  } else if (route === 'math') {
+    pageTitle.textContent = 'Mathematics';
+    btnBack.classList.add('hidden');
+    renderMathHub();
   } else if (route.startsWith('game:')) {
     const gameId = route.split(':')[1];
     const game = ALPHABET_GAMES.find((g) => g.id === gameId);
     if (!game) return navigate('alphabets');
     pageTitle.textContent = game.title;
     btnBack.classList.remove('hidden');
+    btnBack.dataset.backTo = 'alphabets';
+    const cleanup = game.render(stage, { openModal, closeModal, addStars, launchConfetti });
+    if (typeof cleanup === 'function') currentCleanup = cleanup;
+  } else if (route.startsWith('mathgame:')) {
+    const gameId = route.split(':')[1];
+    const game = MATH_GAMES.find((g) => g.id === gameId);
+    if (!game) return navigate('math');
+    pageTitle.textContent = game.title;
+    btnBack.classList.remove('hidden');
+    btnBack.dataset.backTo = 'math';
     const cleanup = game.render(stage, { openModal, closeModal, addStars, launchConfetti });
     if (typeof cleanup === 'function') currentCleanup = cleanup;
   } else if (route.startsWith('coming-soon:')) {
@@ -150,11 +179,11 @@ function renderHome() {
         <p>A–Z Explorer, Phonics, Writing & more!</p>
       </button>
 
-      <button class="subject-card math" data-route="coming-soon:math">
-        <span class="subject-badge">Coming Soon</span>
+      <button class="subject-card math" data-route="math">
+        <span class="subject-badge">6 Fun Games!</span>
         ${HOME_ART.math}
         <h3>Mathematics</h3>
-        <p>1–2–3 Counting, Shapes & Puzzles!</p>
+        <p>Tracing, Shapes, Puzzles & Counting!</p>
       </button>
 
       <button class="subject-card science" data-route="coming-soon:science">
@@ -202,6 +231,34 @@ function renderAlphabetHub() {
   });
 }
 
+function renderMathHub() {
+  sound.speak('Welcome to Mathematics! Pick a game to play!');
+  stage.innerHTML = `
+    <div class="hero-banner">
+      <h2>Math Adventure 🔢</h2>
+      <p>Choose any of the 6 games below!</p>
+    </div>
+    <div class="games-grid">
+      ${MATH_GAMES.map(
+        (g, i) => `
+        <button class="game-card" data-game="${g.id}">
+          <div class="game-icon-wrap" style="background: ${g.bg};">${g.icon}</div>
+          <h3>${i + 1}. ${g.title}</h3>
+          <p>${g.desc}</p>
+        </button>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  stage.querySelectorAll('.game-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      sound.playChime();
+      navigate(`mathgame:${card.dataset.game}`);
+    });
+  });
+}
+
 function renderComingSoon(subject) {
   const isMath = subject === 'math';
   const title = isMath ? 'Mathematics World' : 'Science World';
@@ -243,7 +300,7 @@ btnHome.addEventListener('click', () => {
 
 btnBack.addEventListener('click', () => {
   sound.playPop();
-  navigate('alphabets');
+  navigate(btnBack.dataset.backTo || 'alphabets');
 });
 
 btnSound.addEventListener('click', () => {
