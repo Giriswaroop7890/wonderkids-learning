@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wonderkids-v4';
+const CACHE_NAME = 'wonderkids-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/data.js',
   './js/math-data.js',
   './js/shapes-scenes.js',
+  './js/science-data.js',
   './js/svg-art.js',
   './js/app.js',
   './js/games/explorer.js',
@@ -22,7 +23,11 @@ const ASSETS = [
   './js/games/math-shapes.js',
   './js/games/math-puzzles.js',
   './js/games/math-counting.js',
-  './js/games/math-addition.js'
+  './js/games/math-addition.js',
+  './js/games/sci-space.js',
+  './js/games/sci-plants.js',
+  './js/games/sci-animals.js',
+  './js/games/sci-vehicles.js'
 ];
 
 self.addEventListener('install', (event) => {

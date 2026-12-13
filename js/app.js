@@ -12,6 +12,10 @@ import { renderMathShapes } from './games/math-shapes.js';
 import { renderMathPuzzles } from './games/math-puzzles.js';
 import { renderMathCounting } from './games/math-counting.js';
 import { renderMathAddition } from './games/math-addition.js';
+import { renderSpaceSolar, renderSpaceRocket, renderSpaceDayNight, renderSpaceStars } from './games/sci-space.js';
+import { renderPlantGrow, renderPlantParts, renderPlantBasket } from './games/sci-plants.js';
+import { renderAnimalSounds, renderAnimalHomes, renderAnimalBabies, renderAnimalFood } from './games/sci-animals.js';
+import { renderVehicleSounds, renderVehicleSort, renderVehicleHelpers, renderTrafficLight } from './games/sci-vehicles.js';
 
 const stage = document.getElementById('app-stage');
 const pageTitle = document.getElementById('page-title');
@@ -45,6 +49,24 @@ const MATH_GAMES = [
   { id: 'math-puzzles', title: 'Pattern Puzzles', desc: 'Complete the colorful pattern!', icon: '🧩', bg: '#EDE9FE', render: renderMathPuzzles },
   { id: 'math-counting', title: 'Counting Garden', desc: 'Tap & count 1 to 10 items!', icon: '🔢', bg: '#DCFCE7', render: renderMathCounting },
   { id: 'math-addition', title: 'Picture Addition', desc: 'Count & add pictures together!', icon: '➕', bg: '#FFEDD5', render: renderMathAddition }
+];
+
+const SCIENCE_GAMES = [
+  { id: 'sci-solar', cat: 'space', title: 'Solar System', desc: 'Explore Sun & all 8 planets!', icon: '🪐', bg: '#E0E7FF', render: renderSpaceSolar },
+  { id: 'sci-rocket', cat: 'space', title: 'Rocket Builder', desc: 'Build & blast off a rocket!', icon: '🚀', bg: '#EDE9FE', render: renderSpaceRocket },
+  { id: 'sci-daynight', cat: 'space', title: 'Day & Night Sky', desc: 'Sort daytime & nighttime sky!', icon: '🌞', bg: '#FEF3C7', render: renderSpaceDayNight },
+  { id: 'sci-stars', cat: 'space', title: 'Star Catcher', desc: 'Catch twinkling night stars!', icon: '🌠', bg: '#E0F2FE', render: renderSpaceStars },
+  { id: 'sci-grow', cat: 'plants', title: 'Grow a Flower', desc: 'Plant, water, sun & bloom!', icon: '🌻', bg: '#DCFCE7', render: renderPlantGrow },
+  { id: 'sci-parts', cat: 'plants', title: 'Parts of a Plant', desc: 'Learn roots, stem & leaves!', icon: '🌿', bg: '#D1FAE5', render: renderPlantParts },
+  { id: 'sci-basket', cat: 'plants', title: 'Fruit & Veggie', desc: 'Above ground or underground?', icon: '🥕', bg: '#FFEDD5', render: renderPlantBasket },
+  { id: 'sci-animals', cat: 'animals', title: 'Animal Sounds', desc: 'Hear 16 friendly animals!', icon: '🦁', bg: '#FEF9C3', render: renderAnimalSounds },
+  { id: 'sci-homes', cat: 'animals', title: 'Animal Homes', desc: 'Where does each animal live?', icon: '🏡', bg: '#DCFCE7', render: renderAnimalHomes },
+  { id: 'sci-babies', cat: 'animals', title: 'Baby Animals', desc: 'Match animals to their babies!', icon: '🐣', bg: '#FFE4E6', render: renderAnimalBabies },
+  { id: 'sci-food', cat: 'animals', title: 'Feed the Animal', desc: 'Give each animal yummy food!', icon: '🍌', bg: '#FFF3B0', render: renderAnimalFood },
+  { id: 'sci-vehicles', cat: 'vehicles', title: 'Vehicle Sounds', desc: 'Hear cars, trains & planes!', icon: '🚗', bg: '#E3F6FF', render: renderVehicleSounds },
+  { id: 'sci-vsort', cat: 'vehicles', title: 'Land, Water, Sky', desc: 'Where does each vehicle go?', icon: '⛵', bg: '#CFFAFE', render: renderVehicleSort },
+  { id: 'sci-helpers', cat: 'vehicles', title: 'Who Drives It?', desc: 'Match helpers & vehicles!', icon: '🚒', bg: '#FFE3E3', render: renderVehicleHelpers },
+  { id: 'sci-traffic', cat: 'vehicles', title: 'Traffic Light', desc: 'Red, Yellow, Green Stop & Go!', icon: '🚦', bg: '#F1F5F9', render: renderTrafficLight }
 ];
 
 function updateStarUI() {
@@ -137,6 +159,10 @@ function navigate(route) {
     pageTitle.textContent = 'Mathematics';
     btnBack.classList.add('hidden');
     renderMathHub();
+  } else if (route === 'science') {
+    pageTitle.textContent = 'Science';
+    btnBack.classList.add('hidden');
+    renderScienceHub();
   } else if (route.startsWith('game:')) {
     const gameId = route.split(':')[1];
     const game = ALPHABET_GAMES.find((g) => g.id === gameId);
@@ -153,6 +179,15 @@ function navigate(route) {
     pageTitle.textContent = game.title;
     btnBack.classList.remove('hidden');
     btnBack.dataset.backTo = 'math';
+    const cleanup = game.render(stage, { openModal, closeModal, addStars, launchConfetti });
+    if (typeof cleanup === 'function') currentCleanup = cleanup;
+  } else if (route.startsWith('scigame:')) {
+    const gameId = route.split(':')[1];
+    const game = SCIENCE_GAMES.find((g) => g.id === gameId);
+    if (!game) return navigate('science');
+    pageTitle.textContent = game.title;
+    btnBack.classList.remove('hidden');
+    btnBack.dataset.backTo = 'science';
     const cleanup = game.render(stage, { openModal, closeModal, addStars, launchConfetti });
     if (typeof cleanup === 'function') currentCleanup = cleanup;
   } else if (route.startsWith('coming-soon:')) {
@@ -184,11 +219,11 @@ function renderHome() {
         <p>Tracing, Shapes, Puzzles & Counting!</p>
       </button>
 
-      <button class="subject-card science" data-route="coming-soon:science">
-        <span class="subject-badge">Coming Soon</span>
+      <button class="subject-card science" data-route="science">
+        <span class="subject-badge">15 Fun Games!</span>
         ${HOME_ART.science}
         <h3>Science</h3>
-        <p>Animals, Space, Plants & Weather!</p>
+        <p>Space, Plants, Animals & Vehicles!</p>
       </button>
     </div>
   `;
@@ -255,6 +290,58 @@ function renderMathHub() {
       navigate(`mathgame:${card.dataset.game}`);
     });
   });
+}
+
+function renderScienceHub() {
+  let activeCat = 'all';
+  sound.speak('Welcome to Science! Explore Space, Plants, Animals, and Vehicles!');
+
+  function render() {
+    const filtered = activeCat === 'all' ? SCIENCE_GAMES : SCIENCE_GAMES.filter((g) => g.cat === activeCat);
+    stage.innerHTML = `
+      <div class="hero-banner">
+        <h2>Science Discovery 🚀</h2>
+        <p>Explore Space, Plants, Animals & Vehicles!</p>
+      </div>
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:22px;">
+        <button class="btn-kid ${activeCat === 'all' ? '' : 'teal'}" data-cat="all">🌟 All (15)</button>
+        <button class="btn-kid ${activeCat === 'space' ? '' : 'sunny'}" data-cat="space">🚀 Space</button>
+        <button class="btn-kid ${activeCat === 'plants' ? '' : 'mint'}" data-cat="plants">🌱 Plants</button>
+        <button class="btn-kid ${activeCat === 'animals' ? '' : 'coral'}" data-cat="animals">🦁 Animals</button>
+        <button class="btn-kid ${activeCat === 'vehicles' ? '' : 'teal'}" data-cat="vehicles">🚗 Vehicles</button>
+      </div>
+      <div class="games-grid">
+        ${filtered
+          .map(
+            (g, i) => `
+          <button class="game-card" data-game="${g.id}">
+            <div class="game-icon-wrap" style="background: ${g.bg};">${g.icon}</div>
+            <h3>${i + 1}. ${g.title}</h3>
+            <p>${g.desc}</p>
+          </button>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+
+    stage.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        sound.playPop();
+        render();
+      });
+    });
+
+    stage.querySelectorAll('.game-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        sound.playChime();
+        navigate(`scigame:${card.dataset.game}`);
+      });
+    });
+  }
+
+  render();
 }
 
 function renderComingSoon(subject) {
